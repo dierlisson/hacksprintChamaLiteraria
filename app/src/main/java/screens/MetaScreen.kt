@@ -1,5 +1,6 @@
 package com.g6hacksprint.chamaliteraria.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -10,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,13 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
 
-private val Creme = Color(0xFFFDF5EF)
-private val Terracota = Color(0xFFA8321B)
-private val MarromEscuro = Color(0xFF3A211B)
-private val RosaClaro = Color(0xFFF5E5DC)
-private val Azul = Color(0xFF17618A)
-private val CinzaTexto = Color(0xFF77716D)
-private val Branco = Color.White
 
 @Composable
 fun MetaScreen() {
@@ -39,14 +32,11 @@ fun MetaScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Creme)
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp)
     ) {
-        Text(
-            text = "Minha meta de leitura",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = MarromEscuro
+        Text(text = "Minha meta de leitura", style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -54,16 +44,16 @@ fun MetaScreen() {
         Text(
             text = "Acompanhe seu desafio literário!",
             fontSize = 15.sp,
-            color = CinzaTexto
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(28.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Branco),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(
                 modifier = Modifier
@@ -75,7 +65,7 @@ fun MetaScreen() {
                     text = "META ANUAL",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Terracota
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -87,8 +77,8 @@ fun MetaScreen() {
                     CircularProgressIndicator(
                         progress = { progresso },
                         modifier = Modifier.fillMaxSize(),
-                        color = Terracota,
-                        trackColor = RosaClaro,
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainer,
                         strokeWidth = 13.dp
                     )
 
@@ -99,13 +89,13 @@ fun MetaScreen() {
                             text = "$livrosLidos",
                             fontSize = 42.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MarromEscuro
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Text(
                             text = "de $metaLivros livros",
                             fontSize = 14.sp,
-                            color = CinzaTexto
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -116,7 +106,7 @@ fun MetaScreen() {
                     text = "${(progresso * 100).toInt()}% concluído",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Terracota
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -124,7 +114,7 @@ fun MetaScreen() {
                 Text(
                     text = "Você está no caminho certo!",
                     fontSize = 14.sp,
-                    color = CinzaTexto
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -133,8 +123,8 @@ fun MetaScreen() {
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = RosaClaro)
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
         ) {
             Column(
                 modifier = Modifier.padding(20.dp)
@@ -143,7 +133,7 @@ fun MetaScreen() {
                     text = "Seu desempenho",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MarromEscuro
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -156,13 +146,13 @@ fun MetaScreen() {
                         Text(
                             text = "Livros lidos",
                             fontSize = 13.sp,
-                            color = CinzaTexto
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "$livrosLidos",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Azul
+                            color = MaterialTheme.colorScheme.secondary
                         )
                     }
 
@@ -170,13 +160,13 @@ fun MetaScreen() {
                         Text(
                             text = "Faltam",
                             fontSize = 13.sp,
-                            color = CinzaTexto
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "${(metaLivros - livrosLidos).coerceAtLeast(0)}",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Terracota
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -189,7 +179,7 @@ fun MetaScreen() {
             text = "Alterar minha meta",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = MarromEscuro
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -206,11 +196,11 @@ fun MetaScreen() {
                 keyboardType = KeyboardType.Number
             ),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Terracota,
-                focusedLabelColor = Terracota,
-                cursorColor = Terracota
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                cursorColor = MaterialTheme.colorScheme.primary
             )
         )
 
@@ -226,9 +216,9 @@ fun MetaScreen() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Terracota
+                containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
             Text(
