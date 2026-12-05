@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -46,39 +47,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
 import com.g6hacksprint.chamaliteraria.ui.theme.FlameAmber
+import com.g6hacksprint.chamaliteraria.domain.MIN_PAGES_FOR_FLAME
+import com.g6hacksprint.chamaliteraria.domain.ReadingStats
+import com.g6hacksprint.chamaliteraria.ui.shortLabel
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import kotlin.math.ceil
 
 private enum class RegisterMode(val label: String, val fieldLabel: String) {
     PAGES_READ("Li páginas", "Quantas páginas você leu hoje?"),
     STOPPED_AT("Parei na página", "Em qual página você parou?")
 }
 
-private val ShortDate: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("pt-BR"))
-
-private const val MIN_PAGES_FOR_FLAME = 5
-
-/** Data prevista para terminar: dias restantes = páginas que faltam / meta diária, arredondado para cima. */
-private fun finishDate(totalPages: Int, currentPage: Int, dailyGoal: Int): LocalDate {
-    val remaining = (totalPages - currentPage).coerceAtLeast(0)
-    val days = ceil(remaining.toDouble() / dailyGoal.coerceAtLeast(1)).toInt()
-    return LocalDate.now().plusDays(days.toLong())
-}
-
+/**
+ * Tela "Registrar leitura". [startPage] é a página atual do livro; [onSave] recebe a nova página.
+ * [errorMessage] mostra um erro de validação devolvido ao salvar.
+ */
 @Composable
-fun ManualScreen(onBack: () -> Unit = {}) {
-    // Dados de exemplo (modelo do Stitch) até a biblioteca ser ligada ao banco.
-    val bookTitle = "A Metamorfose"
-    val totalPages = 100
-    val startPage = 20
-    val dailyGoal = 10
-    val currentStreak = 2
-
+fun ManualScreen(
+    bookTitle: String,
+    totalPages: Int,
+    startPage: Int,
+    dailyGoal: Int,
+    currentStreak: Int,
+    flameAlreadyOnToday: Boolean,
+    errorMessage: String?,
+    onSave: (newPage: Int) -> Unit,
+    onBack: () -> Unit,
+    today: LocalDate = LocalDate.now()
+) {
     var mode by remember { mutableStateOf(RegisterMode.PAGES_READ) }
-    var input by remember { mutableStateOf("25") }
+    var input by remember { mutableStateOf("") }
 
     val quantity = input.toIntOrNull() ?: 0
     val newPage = when (mode) {
@@ -87,20 +84,21 @@ fun ManualScreen(onBack: () -> Unit = {}) {
     }.coerceIn(0, totalPages)
     val pagesReadToday = (newPage - startPage).coerceAtLeast(0)
     val percent = newPage * 100 / totalPages
-    val keepsFlame = pagesReadToday >= MIN_PAGES_FOR_FLAME
-    val newForecast = finishDate(totalPages, newPage, dailyGoal)
-    val oldForecast = finishDate(totalPages, startPage, dailyGoal)
+    val keepsFlame = flameAlreadyOnToday || pagesReadToday >= MIN_PAGES_FOR_FLAME
+    val newForecast = ReadingStats.finishDateAtPage(totalPages, newPage, dailyGoal, today)
+    val oldForecast = ReadingStats.finishDateAtPage(totalPages, startPage, dailyGoal, today)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Surface(
                 color = MaterialTheme.colorScheme.background,
+                modifier = Modifier.navigationBarsPadding(),
                 tonalElevation = 0.dp,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Button(
-                    onClick = { /* Salvar no banco será ligado quando o Room estiver pronto. */ },
+                    onClick = { onSave(newPage) },
                     enabled = pagesReadToday > 0,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -196,6 +194,14 @@ fun ManualScreen(onBack: () -> Unit = {}) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (errorMessage != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = errorMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 if (mode == RegisterMode.PAGES_READ) {
                     Spacer(Modifier.height(12.dp))
                     FlowRow(
@@ -248,9 +254,9 @@ fun ManualScreen(onBack: () -> Unit = {}) {
                     ImpactTile(
                         modifier = Modifier.weight(1f),
                         label = "Previsão",
-                        value = newForecast.format(ShortDate).replace(".", ""),
+                        value = newForecast.shortLabel(),
                         valueIsSecondary = true,
-                        detail = "Antes: ${oldForecast.format(ShortDate).replace(".", "")}"
+                        detail = "Antes: ${oldForecast.shortLabel()}"
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -263,7 +269,8 @@ fun ManualScreen(onBack: () -> Unit = {}) {
                     )
                     Text(
                         text = if (keepsFlame) {
-                            "Sua chama chega a ${currentStreak + 1} dias seguidos!"
+                            if (flameAlreadyOnToday) "Sua chama segue em $currentStreak dias seguidos!"
+                            else "Sua chama chega a ${currentStreak + 1} dias seguidos!"
                         } else {
                             "Leia pelo menos $MIN_PAGES_FOR_FLAME páginas para manter a chama."
                         },
@@ -384,5 +391,17 @@ private fun ElevatedSection(content: @Composable () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun ManualScreenPreview() {
-    ChamaLiterariaTheme { ManualScreen() }
+    ChamaLiterariaTheme {
+        ManualScreen(
+            bookTitle = "A Metamorfose",
+            totalPages = 100,
+            startPage = 20,
+            dailyGoal = 10,
+            currentStreak = 2,
+            flameAlreadyOnToday = false,
+            errorMessage = null,
+            onSave = {},
+            onBack = {}
+        )
+    }
 }
