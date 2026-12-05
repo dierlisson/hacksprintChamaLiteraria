@@ -1,241 +1,117 @@
-
 package com.g6hacksprint.chamaliteraria.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.chamaliteraria.ui.theme.Azul
-import com.example.chamaliteraria.ui.theme.Branco
-import com.example.chamaliteraria.ui.theme.Creme
-import com.example.chamaliteraria.ui.theme.CremeEscuro
-import com.example.chamaliteraria.ui.theme.MarromClaro
-import com.example.chamaliteraria.ui.theme.MarromEscuro
-import com.example.chamaliteraria.ui.theme.RosaClaro
-import com.example.chamaliteraria.ui.theme.Terracota
-import com.g6hacksprint.chamaliteraria.ui.theme.*
+import androidx.compose.ui.unit.dp
+import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
 
 @Composable
-fun ResultadosScreen() {
+fun ResultadosScreen(onBack: () -> Unit = {}) {
+    var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("Todos") }
 
-    var pesquisa by remember {
-        mutableStateOf("Livros")
-    }
-
-    var filtroSelecionado by remember {
-        mutableStateOf("Todos")
-    }
-
-    val filtros = listOf(
-        "Todos",
-        "Romance",
-        "Fantasia",
-        "Ficção"
-    )
+    val books = filterBooks(SampleBooks, query, category)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Creme)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(20.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
-        // Cabeçalho
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                TextButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .semantics { contentDescription = "Voltar" }
+                ) {
+                    Text("←", style = MaterialTheme.typography.titleLarge)
+                }
+            }
             Text(
-                text = "‹",
-                fontSize = 36.sp,
-                color = MarromEscuro
+                text = "Resultados da pesquisa",
+                modifier = Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column {
-                Text(
-                    text = "Resultados da pesquisa",
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MarromEscuro
-                )
-
-                Text(
-                    text = "Chama Literária",
-                    fontSize = 13.sp,
-                    color = MarromClaro
-                )
-            }
         }
 
-        Spacer(modifier = Modifier.height(25.dp))
+        BookSearchField(value = query, onValueChange = { query = it })
 
-        // Campo de pesquisa
-        OutlinedTextField(
-            value = pesquisa,
-            onValueChange = { pesquisa = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text("Pesquisar livros...")
-            },
-            trailingIcon = {
-                Text(
-                    text = "🔎",
-                    fontSize = 20.sp
-                )
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(18.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Terracota,
-                unfocusedBorderColor = CremeEscuro,
-                focusedContainerColor = Branco,
-                unfocusedContainerColor = Branco
-            )
+        CategoryPills(
+            categories = BookCategories,
+            selected = category,
+            onSelect = { category = it }
         )
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        // Quantidade de resultados
-        Text(
-            text = "Livros encontrados",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = MarromEscuro
-        )
-
-        Spacer(modifier = Modifier.height(5.dp))
-
-        Text(
-            text = "12 livros encontrados",
-            fontSize = 14.sp,
-            color = MarromClaro
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Filtros
-        Text(
-            text = "Categorias",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MarromEscuro
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            filtros.forEach { filtro ->
-
-                FilterChip(
-                    selected = filtroSelecionado == filtro,
-                    onClick = {
-                        filtroSelecionado = filtro
-                    },
-                    label = {
-                        Text(filtro)
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Terracota,
-                        selectedLabelColor = Branco,
-                        containerColor = RosaClaro,
-                        labelColor = MarromEscuro
-                    ),
-                    border = null
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        // Ordenação
-        Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-
             Text(
                 text = "Resultados",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = MarromEscuro
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
-
             Text(
-                text = "Mais relevantes ↓",
-                fontSize = 13.sp,
-                color = Azul
+                text = if (books.size == 1) "1 livro encontrado" else "${books.size} livros encontrados",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        Spacer(modifier = Modifier.height(15.dp))
+        if (books.isEmpty()) {
+            Text(
+                text = "Nenhum livro encontrado. Tente outro título ou autor.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-        // Lista de livros
-        LivroCard(
-            titulo = "Dom Casmurro",
-            autor = "Machado de Assis",
-            paginas = "256 páginas",
-            categoria = "Literatura brasileira"
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LivroCard(
-            titulo = "A Metamorfose",
-            autor = "Franz Kafka",
-            paginas = "100 páginas",
-            categoria = "Ficção"
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LivroCard(
-            titulo = "O Pequeno Príncipe",
-            autor = "Antoine de Saint-Exupéry",
-            paginas = "96 páginas",
-            categoria = "Fantasia"
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LivroCard(
-            titulo = "Orgulho e Preconceito",
-            autor = "Jane Austen",
-            paginas = "424 páginas",
-            categoria = "Romance"
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LivroCard(
-            titulo = "1984",
-            autor = "George Orwell",
-            paginas = "328 páginas",
-            categoria = "Ficção"
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
+        books.forEach { book ->
+            LivroCard(
+                titulo = book.title,
+                autor = book.author,
+                paginas = "${book.pages} págs",
+                categoria = book.category
+            )
+        }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ResultadosScreenPreview() {
-    ChamaLiterariaTheme {
-        ResultadosScreen()
-    }
+    ChamaLiterariaTheme { ResultadosScreen() }
 }
