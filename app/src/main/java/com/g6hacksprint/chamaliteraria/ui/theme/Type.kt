@@ -2,15 +2,33 @@ package com.g6hacksprint.chamaliteraria.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.g6hacksprint.chamaliteraria.R
 
-// O design system usa Crimson Text (títulos) e Merriweather Sans (texto).
-// Enquanto os arquivos das fontes não estão no projeto, usamos as famílias
-// serifada e sem serifa do sistema. Para trocar, basta alterar estas duas linhas.
-val TitleFontFamily: FontFamily = FontFamily.Serif
-val BodyFontFamily: FontFamily = FontFamily.SansSerif
+// Fontes do design system, embutidas no app (funcionam offline).
+// Licença OFL em docs/licencas-fontes.
+val TitleFontFamily = FontFamily(
+    Font(R.font.crimson_text_regular, FontWeight.Normal),
+    Font(R.font.crimson_text_semibold, FontWeight.SemiBold),
+    Font(R.font.crimson_text_bold, FontWeight.Bold)
+)
+
+// Merriweather Sans é uma fonte variável: um arquivo cobre todos os pesos.
+// Em Android 7.x (API 24-25) o peso variável não é aplicado e o texto sai no peso padrão.
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val BodyFontFamily = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+        Font(
+            R.font.merriweather_sans,
+            weight = weight,
+            variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
+        )
+    }
+)
 
 val Typography = Typography(
     displayLarge = TextStyle(
