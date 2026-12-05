@@ -1,0 +1,249 @@
+package com.g6hacksprint.chamaliteraria.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
+
+private val Creme = Color(0xFFFDF5EF)
+private val Terracota = Color(0xFFA8321B)
+private val MarromEscuro = Color(0xFF3A211B)
+private val RosaClaro = Color(0xFFF5E5DC)
+private val Azul = Color(0xFF17618A)
+private val CinzaTexto = Color(0xFF77716D)
+private val Branco = Color.White
+
+@Composable
+fun MetaScreen() {
+    var metaLivros by remember { mutableIntStateOf(12) }
+    val livrosLidos = 5
+
+    val progresso = (livrosLidos.toFloat() / metaLivros.coerceAtLeast(1))
+        .coerceIn(0f, 1f)
+
+    var novaMeta by remember { mutableStateOf("12") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Creme)
+            .padding(24.dp)
+    ) {
+        Text(
+            text = "Minha meta de leitura",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = MarromEscuro
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Acompanhe seu desafio literário!",
+            fontSize = 15.sp,
+            color = CinzaTexto
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = Branco),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "META ANUAL",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Terracota
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Box(
+                    modifier = Modifier.size(190.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        progress = { progresso },
+                        modifier = Modifier.fillMaxSize(),
+                        color = Terracota,
+                        trackColor = RosaClaro,
+                        strokeWidth = 13.dp
+                    )
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "$livrosLidos",
+                            fontSize = 42.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MarromEscuro
+                        )
+
+                        Text(
+                            text = "de $metaLivros livros",
+                            fontSize = 14.sp,
+                            color = CinzaTexto
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = "${(progresso * 100).toInt()}% concluído",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Terracota
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Você está no caminho certo!",
+                    fontSize = 14.sp,
+                    color = CinzaTexto
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = RosaClaro)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
+            ) {
+                Text(
+                    text = "Seu desempenho",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MarromEscuro
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            text = "Livros lidos",
+                            fontSize = 13.sp,
+                            color = CinzaTexto
+                        )
+                        Text(
+                            text = "$livrosLidos",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Azul
+                        )
+                    }
+
+                    Column {
+                        Text(
+                            text = "Faltam",
+                            fontSize = 13.sp,
+                            color = CinzaTexto
+                        )
+                        Text(
+                            text = "${(metaLivros - livrosLidos).coerceAtLeast(0)}",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Terracota
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Alterar minha meta",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = MarromEscuro
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        OutlinedTextField(
+            value = novaMeta,
+            onValueChange = { valor ->
+                novaMeta = valor.filter { it.isDigit() }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Quantidade de livros por ano") },
+            placeholder = { Text("Ex.: 15") },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number
+            ),
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Terracota,
+                focusedLabelColor = Terracota,
+                cursorColor = Terracota
+            )
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                val valor = novaMeta.toIntOrNull()
+                if (valor != null && valor > 0) {
+                    metaLivros = valor
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Terracota
+            )
+        ) {
+            Text(
+                text = "Salvar nova meta",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun MetaScreenPreview() {
+    ChamaLiterariaTheme {
+        MetaScreen()
+    }
+}
