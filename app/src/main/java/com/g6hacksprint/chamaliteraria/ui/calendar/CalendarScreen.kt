@@ -66,6 +66,11 @@ fun CalendarScreen() {
             )
         }
 
+    val readingStreak = calculateReadingStreak(
+        days = days.filterNotNull(),
+        today = today.dayOfMonth
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -171,6 +176,17 @@ fun CalendarScreen() {
             }
         }
         CalendarLegend()
+        Text(
+            text = if (readingStreak == 1) {
+                "🔥1 dia consecutivo"
+            }else{
+                "🔥$readingStreak dias consecutivos"
+            },
+            color = CalendarBrown,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(16.dp)
+        )
     }
 }
 
