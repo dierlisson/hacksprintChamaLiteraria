@@ -1,412 +1,388 @@
-
 package com.g6hacksprint.chamaliteraria.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.chamaliteraria.ui.theme.Azul
-import com.example.chamaliteraria.ui.theme.Branco
-import com.example.chamaliteraria.ui.theme.Creme
-import com.example.chamaliteraria.ui.theme.CremeEscuro
-import com.example.chamaliteraria.ui.theme.MarromClaro
-import com.example.chamaliteraria.ui.theme.MarromEscuro
-import com.example.chamaliteraria.ui.theme.RosaClaro
-import com.example.chamaliteraria.ui.theme.Terracota
-import com.g6hacksprint.chamaliteraria.ui.theme.*
+import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
+import com.g6hacksprint.chamaliteraria.ui.theme.FlameAmber
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.ceil
+
+private enum class RegisterMode(val label: String, val fieldLabel: String) {
+    PAGES_READ("Li páginas", "Quantas páginas você leu hoje?"),
+    STOPPED_AT("Parei na página", "Em qual página você parou?")
+}
+
+private val ShortDate: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("pt-BR"))
+
+private const val MIN_PAGES_FOR_FLAME = 5
+
+/** Data prevista para terminar: dias restantes = páginas que faltam / meta diária, arredondado para cima. */
+private fun finishDate(totalPages: Int, currentPage: Int, dailyGoal: Int): LocalDate {
+    val remaining = (totalPages - currentPage).coerceAtLeast(0)
+    val days = ceil(remaining.toDouble() / dailyGoal.coerceAtLeast(1)).toInt()
+    return LocalDate.now().plusDays(days.toLong())
+}
 
 @Composable
-fun ManualScreen() {
+fun ManualScreen(onBack: () -> Unit = {}) {
+    // Dados de exemplo (modelo do Stitch) até a biblioteca ser ligada ao banco.
+    val bookTitle = "A Metamorfose"
+    val totalPages = 100
+    val startPage = 20
+    val dailyGoal = 10
+    val currentStreak = 2
 
-    var modoRegistro by remember {
-        mutableStateOf("Li páginas")
-    }
+    var mode by remember { mutableStateOf(RegisterMode.PAGES_READ) }
+    var input by remember { mutableStateOf("25") }
 
-    var paginas by remember {
-        mutableStateOf("10")
-    }
+    val quantity = input.toIntOrNull() ?: 0
+    val newPage = when (mode) {
+        RegisterMode.PAGES_READ -> startPage + quantity
+        RegisterMode.STOPPED_AT -> quantity
+    }.coerceIn(0, totalPages)
+    val pagesReadToday = (newPage - startPage).coerceAtLeast(0)
+    val percent = newPage * 100 / totalPages
+    val keepsFlame = pagesReadToday >= MIN_PAGES_FOR_FLAME
+    val newForecast = finishDate(totalPages, newPage, dailyGoal)
+    val oldForecast = finishDate(totalPages, startPage, dailyGoal)
 
-    val totalPaginas = 96
-    val paginasAtuais = 45
-
-    val quantidade = paginas.toIntOrNull() ?: 0
-
-    val progresso = if (modoRegistro == "Li páginas") {
-        (paginasAtuais + quantidade).coerceIn(0, totalPaginas)
-    } else {
-        quantidade.coerceIn(0, totalPaginas)
-    }
-
-    val percentual = progresso.toFloat() / totalPaginas
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Creme)
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp)
-    ) {
-
-        // Cabeçalho
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Text(
-                text = "‹",
-                fontSize = 36.sp,
-                color = MarromEscuro
-            )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Text(
-                text = "Registrar leitura",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = MarromEscuro
-            )
-        }
-
-        Spacer(modifier = Modifier.height(25.dp))
-
-        // Livro selecionado
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Branco
-            )
-        ) {
-
-            Column(
-                modifier = Modifier.padding(18.dp)
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                tonalElevation = 0.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-
-                Text(
-                    text = "LIVRO SELECIONADO",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MarromClaro
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = "O Pequeno Príncipe",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MarromEscuro
-                )
-
-                Text(
-                    text = "Antoine de Saint-Exupéry",
-                    fontSize = 14.sp,
-                    color = MarromClaro
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-
-                    Text(
-                        text = "Progresso atual",
-                        fontSize = 13.sp,
-                        color = MarromEscuro
-                    )
-
-                    Text(
-                        text = "$paginasAtuais / $totalPaginas páginas",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Azul
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LinearProgressIndicator(
-                    progress = {
-                        paginasAtuais.toFloat() / totalPaginas
-                    },
+                Button(
+                    onClick = { /* Salvar no banco será ligado quando o Room estiver pronto. */ },
+                    enabled = pagesReadToday > 0,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp),
-                    color = Azul,
-                    trackColor = RosaClaro
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Modo de registro
-        Text(
-            text = "Como deseja registrar?",
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold,
-            color = MarromEscuro
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-
-            listOf(
-                "Li páginas",
-                "Parei na página"
-            ).forEach { modo ->
-
-                val selecionado = modoRegistro == modo
-
-                Button(
-                    onClick = {
-                        modoRegistro = modo
-                        paginas = "10"
-                    },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp),
+                        .padding(16.dp)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selecionado) {
-                            Terracota
-                        } else {
-                            RosaClaro
-                        },
-                        contentColor = if (selecionado) {
-                            Branco
-                        } else {
-                            MarromEscuro
-                        }
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text(
-                        text = modo,
-                        fontSize = 12.sp
-                    )
+                    Text("Salvar progresso", style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Campo de quantidade
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Branco
-            )
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    TextButton(
+                        onClick = onBack,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .semantics { contentDescription = "Voltar" }
+                    ) {
+                        Text("←", style = MaterialTheme.typography.titleLarge)
+                    }
+                }
+                Column(modifier = Modifier.padding(start = 16.dp)) {
+                    Text(
+                        text = "Registrar leitura",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "$bookTitle · Pág. $startPage de $totalPages",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
-            Column(
-                modifier = Modifier.padding(18.dp)
-            ) {
+            Text(
+                text = "Como você prefere registrar?",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ModeSelector(
+                selected = mode,
+                onSelect = {
+                    mode = it
+                    input = ""
+                }
+            )
 
+            ElevatedSection {
                 Text(
-                    text = if (modoRegistro == "Li páginas") {
-                        "Quantas páginas você leu?"
-                    } else {
-                        "Em qual página você parou?"
-                    },
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MarromEscuro
+                    text = mode.fieldLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
+                Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
-                    value = paginas,
-                    onValueChange = { novoValor ->
-                        if (novoValor.length <= 4 &&
-                            (novoValor.isEmpty() ||
-                                    novoValor.all { it.isDigit() })
-                        ) {
-                            paginas = novoValor
-                        }
+                    value = input,
+                    onValueChange = { value ->
+                        if (value.length <= 4 && value.all { it.isDigit() }) input = value
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number
-                    ),
-                    shape = RoundedCornerShape(14.dp),
-                    suffix = {
-                        Text(
-                            text = "páginas",
-                            color = MarromClaro
-                        )
-                    },
+                    textStyle = MaterialTheme.typography.headlineLarge,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Terracota,
-                        unfocusedBorderColor = CremeEscuro
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Adicionar rapidamente",
-                    fontSize = 13.sp,
-                    color = MarromClaro
+                    text = "Mínimo de $MIN_PAGES_FOR_FLAME páginas para manter a chama acesa.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-
-                    listOf(5, 10, 25, 40).forEach { incremento ->
-
-                        OutlinedButton(
-                            onClick = {
-                                val atual = paginas.toIntOrNull() ?: 0
-                                paginas = (atual + incremento).toString()
-                            },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(
-                                horizontal = 2.dp,
-                                vertical = 8.dp
-                            ),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = Terracota
-                            )
-                        ) {
-                            Text(
-                                text = "+$incremento",
-                                fontSize = 12.sp
+                if (mode == RegisterMode.PAGES_READ) {
+                    Spacer(Modifier.height(12.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(5, 10, 25, 40).forEach { step ->
+                            QuickAddChip(
+                                text = "+$step págs",
+                                highlighted = quantity == step,
+                                onClick = { input = (quantity + step).coerceAtMost(9999).toString() }
                             )
                         }
                     }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(22.dp))
-
-        // Cartão de progresso
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = RosaClaro
-            )
-        ) {
-
-            Column(
-                modifier = Modifier.padding(18.dp)
-            ) {
-
-                Text(
-                    text = "Seu ritmo de leitura",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MarromEscuro
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Continue assim! Você está avançando " +
-                            "na sua jornada literária.",
-                    fontSize = 13.sp,
-                    color = MarromClaro
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
+            ElevatedSection {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-
                     Text(
-                        text = "Novo progresso",
-                        fontSize = 13.sp,
-                        color = MarromEscuro
+                        text = "Impacto no seu ritmo",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 20.sp),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-
-                    Text(
-                        text = "${(percentual * 100).toInt()}%",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Azul
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.tertiaryContainer
+                    ) {
+                        Text(
+                            text = "Atualizado",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ImpactTile(
+                        modifier = Modifier.weight(1f),
+                        label = "Novo progresso",
+                        value = "$newPage de $totalPages",
+                        valueIsSecondary = false,
+                        detail = "$percent% concluído"
+                    )
+                    ImpactTile(
+                        modifier = Modifier.weight(1f),
+                        label = "Previsão",
+                        value = newForecast.format(ShortDate).replace(".", ""),
+                        valueIsSecondary = true,
+                        detail = "Antes: ${oldForecast.format(ShortDate).replace(".", "")}"
                     )
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LinearProgressIndicator(
-                    progress = { percentual },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = Azul,
-                    trackColor = Branco
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "$progresso de $totalPaginas páginas",
-                    fontSize = 12.sp,
-                    color = MarromClaro
-                )
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(if (keepsFlame) FlameAmber else MaterialTheme.colorScheme.outline)
+                    )
+                    Text(
+                        text = if (keepsFlame) {
+                            "Sua chama chega a ${currentStreak + 1} dias seguidos!"
+                        } else {
+                            "Leia pelo menos $MIN_PAGES_FOR_FLAME páginas para manter a chama."
+                        },
+                        modifier = Modifier.padding(start = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(25.dp))
-
-        // Botão salvar
-        Button(
-            onClick = {
-                // Ação visual demonstrativa.
-            },
+@Composable
+private fun ModeSelector(selected: RegisterMode, onSelect: (RegisterMode) -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(55.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Terracota
-            )
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            RegisterMode.entries.forEach { option ->
+                val isSelected = option == selected
+                Surface(
+                    onClick = { onSelect(option) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (isSelected) MaterialTheme.colorScheme.surfaceContainerLowest
+                    else MaterialTheme.colorScheme.surfaceContainer
+                ) {
+                    Text(
+                        text = option.label,
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
 
+@Composable
+private fun QuickAddChip(text: String, highlighted: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (highlighted) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (highlighted) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun ImpactTile(
+    label: String,
+    value: String,
+    valueIsSecondary: Boolean,
+    detail: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Salvar progresso",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Branco
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineMedium,
+                color = if (valueIsSecondary) MaterialTheme.colorScheme.secondary
+                else MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(15.dp))
+@Composable
+private fun ElevatedSection(content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) { content() }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ManualScreenPreview() {
-    ChamaLiterariaTheme {
-        ManualScreen()
-    }
+    ChamaLiterariaTheme { ManualScreen() }
 }
