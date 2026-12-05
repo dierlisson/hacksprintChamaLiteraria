@@ -1,4 +1,4 @@
-package com.g6hacksprint.chamaliteraria.screens
+package com.g6hacksprint.chamaliteraria.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
