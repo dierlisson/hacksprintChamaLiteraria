@@ -33,6 +33,11 @@ import com.g6hacksprint.chamaliteraria.ui.pagesLabel
 import com.g6hacksprint.chamaliteraria.ui.shortLabel
 import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
 import java.time.LocalDate
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 
 /** Tela inicial: chama do dia, livro em leitura e o restante da estante. */
 @Composable
@@ -123,6 +128,9 @@ private fun ReadingNowCard(book: Book, forecast: LocalDate?, onRegister: () -> U
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
+                /** Inicial do livro em leitura atual em formato de capinha.*/
+                BookInitialBadge(title = book.title, width = 44.dp, height = 62.dp)
+                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = book.title,
@@ -206,6 +214,9 @@ private fun ShelfBookCard(book: Book, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            /** Versão menor em formato de capinha para não esticar o card da estante.*/
+            BookInitialBadge(title = book.title, width = 36.dp, height = 50.dp)
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = book.title,
@@ -224,6 +235,31 @@ private fun ShelfBookCard(book: Book, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+// Retângulo vertical com a inicial do título para lembrar uma capa de livro.
+@Composable
+private fun BookInitialBadge(
+    title: String,
+    width: Dp,
+    height: Dp
+) {
+    val initial = title.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+
+    Box(
+        modifier = Modifier
+            .width(width)
+            .height(height)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = initial,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     }
 }
 
