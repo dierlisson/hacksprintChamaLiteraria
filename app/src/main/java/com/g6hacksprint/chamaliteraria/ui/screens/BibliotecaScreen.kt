@@ -85,7 +85,7 @@ fun BibliotecaScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Sua biblioteca",
+                text = "Sua Biblioteca",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
