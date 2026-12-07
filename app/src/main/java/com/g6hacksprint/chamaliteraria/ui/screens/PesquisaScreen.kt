@@ -133,3 +133,4 @@ fun PesquisaScreen(
 fun PesquisaScreenPreview() {
     ChamaLiterariaTheme { PesquisaScreen() }
 }
+
