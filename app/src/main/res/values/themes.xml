@@ -2,4 +2,11 @@
 <resources>
 
     <style name="Theme.ChamaLiteraria" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.ChamaLiteraria.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="postSplashScreenTheme">@style/Theme.ChamaLiteraria</item>
+    </style>
 </resources>
