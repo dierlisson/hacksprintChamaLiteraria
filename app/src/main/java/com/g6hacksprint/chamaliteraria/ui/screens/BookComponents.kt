@@ -111,9 +111,11 @@ fun LivroCard(
     titulo: String,
     autor: String,
     paginas: String,
-    categoria: String
+    categoria: String,
+    onClick: () -> Unit = {}
 ) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
