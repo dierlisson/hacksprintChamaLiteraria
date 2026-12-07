@@ -232,13 +232,13 @@ private fun EmptyReadingCard(hasBooks: Boolean, onNewBook: () -> Unit) {
     PaperCard {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = if (hasBooks) "Você concluiu todos os livros!" else "Sua estante está vazia",
+                text = if (hasBooks) "Parabéns, você concluiu todos os seus livros!" else "Sua Estante Está Vazia!",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = if (hasBooks) "Cadastre o próximo livro para manter a chama acesa."
-                else "Cadastre um livro com o total de páginas e sua meta diária para começar.",
+                text = if (hasBooks) "Cadastre o próximo livro para manter a chama acesa e dar sequência ao seu progresso."
+                else "Hora de acender sua primeira chama! Cadastre um livro e defina sua meta diária para acompanhar o seu progresso.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
