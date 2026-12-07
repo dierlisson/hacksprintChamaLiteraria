@@ -1,16 +1,16 @@
 package com.g6hacksprint.chamaliteraria.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -29,13 +29,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.g6hacksprint.chamaliteraria.R
 import com.g6hacksprint.chamaliteraria.domain.ReadingStats
 import com.g6hacksprint.chamaliteraria.ui.calendar.CalendarScreen
-import com.g6hacksprint.chamaliteraria.ui.components.FlameBadge
 import com.g6hacksprint.chamaliteraria.ui.screens.BibliotecaScreen
 import com.g6hacksprint.chamaliteraria.ui.screens.CadastrarLivroScreen
 import com.g6hacksprint.chamaliteraria.ui.screens.ManualScreen
@@ -182,7 +183,12 @@ private fun BrandBar(onNewBook: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlameBadge(on = true, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)))
+            Image(
+                painter = painterResource(R.drawable.ic_logo),
+                contentDescription = "Logo Chama Literária",
+                modifier = Modifier.height(30.dp),
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+            )
             Text(
                 text = "Chama Literária",
                 style = MaterialTheme.typography.headlineMedium,
