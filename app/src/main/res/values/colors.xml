@@ -7,4 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="splash_background">#FFFFF8F6</color>
+    <color name="splash_logo">#FF972B19</color>
+    <color name="splash_flame_peak">#FFBF5625</color>
+    <color name="splash_spinner">#FFE07A2E</color>
 </resources>
