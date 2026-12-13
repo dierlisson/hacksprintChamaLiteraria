@@ -10,3 +10,5 @@ fun LocalDate.shortLabel(): String = "$dayOfMonth ${MonthAbbreviations[monthValu
 
 /** "1 página" / "55 páginas", para concordar o plural. */
 fun pagesLabel(count: Int): String = if (count == 1) "1 pág" else "$count págs"
+/** "1 dia seguido" / "3 dias seguidos". */
+fun daysLabel(count: Int): String = if (count == 1) "1 dia seguido" else "$count dias seguidos"

@@ -33,7 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +49,9 @@ import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
 import com.g6hacksprint.chamaliteraria.ui.theme.FlameAmber
 import com.g6hacksprint.chamaliteraria.domain.MIN_PAGES_FOR_FLAME
 import com.g6hacksprint.chamaliteraria.domain.ReadingStats
+import com.g6hacksprint.chamaliteraria.domain.validateNewPage
 import com.g6hacksprint.chamaliteraria.ui.shortLabel
+import com.g6hacksprint.chamaliteraria.ui.daysLabel
 import java.time.LocalDate
 
 private enum class RegisterMode(val label: String, val fieldLabel: String) {
@@ -74,14 +76,17 @@ fun ManualScreen(
     onBack: () -> Unit,
     today: LocalDate = LocalDate.now()
 ) {
-    var mode by remember { mutableStateOf(RegisterMode.PAGES_READ) }
-    var input by remember { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf(RegisterMode.PAGES_READ) }
+    var input by rememberSaveable { mutableStateOf("") }
 
     val quantity = input.toIntOrNull() ?: 0
-    val newPage = when (mode) {
+    val typedPage = when (mode) {
         RegisterMode.PAGES_READ -> startPage + quantity
         RegisterMode.STOPPED_AT -> quantity
-    }.coerceIn(0, totalPages)
+    }
+    val inputError = if (input.isEmpty()) null else validateNewPage(typedPage, startPage, totalPages)
+    // Com valor inválido, o cartão de impacto continua mostrando a situação atual.
+    val newPage = if (input.isEmpty() || inputError != null) startPage else typedPage
     val pagesReadToday = (newPage - startPage).coerceAtLeast(0)
     val percent = newPage * 100 / totalPages
     val keepsFlame = flameAlreadyOnToday || pagesReadToday >= MIN_PAGES_FOR_FLAME
@@ -194,10 +199,11 @@ fun ManualScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (errorMessage != null) {
+                val shownError = inputError ?: errorMessage
+                if (shownError != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = errorMessage,
+                        text = shownError,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -269,8 +275,8 @@ fun ManualScreen(
                     )
                     Text(
                         text = if (keepsFlame) {
-                            if (flameAlreadyOnToday) "Sua chama segue em $currentStreak dias seguidos!"
-                            else "Sua chama chega a ${currentStreak + 1} dias seguidos!"
+                            if (flameAlreadyOnToday) "Sua chama segue em ${daysLabel(currentStreak)}!"
+                            else "Sua chama chega a ${daysLabel(currentStreak + 1)}!"
                         } else {
                             "Leia pelo menos $MIN_PAGES_FOR_FLAME páginas para manter a chama."
                         },

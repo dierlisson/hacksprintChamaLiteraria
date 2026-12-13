@@ -23,9 +23,16 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     val logs: StateFlow<List<ReadingLog>> =
         repository.logs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun addBook(title: String, author: String, totalPages: Int, dailyGoal: Int, onDone: () -> Unit) {
+    fun addBook(
+        title: String,
+        author: String,
+        totalPages: Int,
+        dailyGoal: Int,
+        coverUrl: String?,
+        onDone: () -> Unit
+    ) {
         viewModelScope.launch {
-            repository.addBook(title, author, totalPages, dailyGoal)
+            repository.addBook(title, author, totalPages, dailyGoal, coverUrl)
             onDone()
         }
     }

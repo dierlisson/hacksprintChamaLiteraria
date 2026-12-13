@@ -16,7 +16,9 @@ data class Book(
     /** Momento da última alteração (milissegundos). Define qual livro é o "Lendo agora". */
     val updatedAt: Long = 0,
     /** Dia (epochDay) em que o livro foi concluído, ou null se ainda está em leitura. */
-    val finishedEpochDay: Long? = null
+    val finishedEpochDay: Long? = null,
+    /** Endereço da capa no Google Books, ou null para mostrar a inicial do título. */
+    val coverUrl: String? = null
 ) {
     val isFinished: Boolean get() = finishedEpochDay != null
     val remainingPages: Int get() = (totalPages - currentPage).coerceAtLeast(0)

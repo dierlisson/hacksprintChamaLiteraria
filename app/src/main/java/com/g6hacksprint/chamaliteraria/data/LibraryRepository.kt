@@ -12,13 +12,20 @@ class LibraryRepository(private val db: AppDatabase) {
     val books: Flow<List<Book>> = bookDao.observeAll()
     val logs: Flow<List<ReadingLog>> = logDao.observeAll()
 
-    suspend fun addBook(title: String, author: String, totalPages: Int, dailyGoal: Int): Long =
+    suspend fun addBook(
+        title: String,
+        author: String,
+        totalPages: Int,
+        dailyGoal: Int,
+        coverUrl: String? = null
+    ): Long =
         bookDao.insert(
             Book(
                 title = title.trim(),
                 author = author.trim(),
                 totalPages = totalPages,
                 dailyGoal = dailyGoal,
+                coverUrl = coverUrl,
                 updatedAt = System.currentTimeMillis()
             )
         )
