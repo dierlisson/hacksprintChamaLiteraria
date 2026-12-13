@@ -41,19 +41,20 @@ class HttpStatusException(val code: Int) : IOException("HTTP $code")
  * [load] recebe a URL e devolve o corpo da resposta; nos testes é trocado por um falso.
  */
 class GoogleBooksClient(
-    private val load: (String) -> String = ::httpGet
+    private val load: (String) -> String = ::httpGet,
+    private val apiKey: String = ""
 ) {
 
     suspend fun search(query: String, maxResults: Int = 20): SearchOutcome {
         val text = query.trim()
         if (text.isEmpty()) return SearchOutcome.Empty
         return try {
-            val body = withContext(Dispatchers.IO) { load(buildUrl(text, maxResults)) }
+            val body = withContext(Dispatchers.IO) { load(buildUrl(text, maxResults, apiKey)) }
             val results = parseVolumes(body)
             if (results.isEmpty()) SearchOutcome.Empty else SearchOutcome.Success(results)
         } catch (e: HttpStatusException) {
             SearchOutcome.Failure(
-                if (e.code == 429) "Muitas buscas seguidas. Tente de novo em instantes."
+                if (e.code == 429) "A busca atingiu o limite de uso. Tente mais tarde ou cadastre manualmente."
                 else "A busca está indisponível agora. Tente novamente ou cadastre manualmente."
             )
         } catch (e: IOException) {
@@ -66,10 +67,11 @@ class GoogleBooksClient(
     companion object {
         private const val BASE = "https://www.googleapis.com/books/v1/volumes"
 
-        fun buildUrl(query: String, maxResults: Int): String {
+        fun buildUrl(query: String, maxResults: Int, apiKey: String = ""): String {
             val q = URLEncoder.encode(query, "UTF-8")
             return "$BASE?q=$q&maxResults=$maxResults&printType=books" +
-                "&fields=items(id,volumeInfo(title,authors,pageCount,imageLinks/thumbnail))"
+                "&fields=items(id,volumeInfo(title,authors,pageCount,imageLinks(thumbnail,smallThumbnail)))" +
+                if (apiKey.isBlank()) "" else "&key=${URLEncoder.encode(apiKey, "UTF-8")}"
         }
 
         /** Converte a resposta JSON em resultados, ignorando itens sem título. */
@@ -88,10 +90,12 @@ class GoogleBooksClient(
                     (0 until authors.length()).joinToString(", ") { authors.optString(it) }
                 }
                 val pages = info.optInt("pageCount", 0).takeIf { it > 0 }
-                val cover = info.optJSONObject("imageLinks")
-                    ?.optString("thumbnail")
+                val images = info.optJSONObject("imageLinks")
+                val cover = images?.optString("thumbnail")?.ifBlank { images.optString("smallThumbnail") }
                     ?.takeIf { it.isNotBlank() }
                     ?.replace("http://", "https://")
+                    // Sem o efeito de página dobrada que o Google desenha na imagem.
+                    ?.replace("&edge=curl", "")
                 results += BookSearchResult(
                     id = item.optString("id").ifEmpty { "$title-$i" },
                     title = title,

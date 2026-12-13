@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -39,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.g6hacksprint.chamaliteraria.data.Book
 import com.g6hacksprint.chamaliteraria.data.ReadingLog
+import com.g6hacksprint.chamaliteraria.domain.MIN_PAGES_FOR_FLAME
 import com.g6hacksprint.chamaliteraria.domain.ReadingStats
 import com.g6hacksprint.chamaliteraria.ui.components.PaperCard
 import com.g6hacksprint.chamaliteraria.ui.components.Pill
@@ -75,18 +77,7 @@ fun CalendarScreen(
     val forecast = readingNow?.let { ReadingStats.finishDate(it, today) }
     val titles = books.associate { it.id to it.title }
 
-    // Domingo = 0. DayOfWeek.value vai de 1 (segunda) a 7 (domingo).
-    val emptyDays = currentMonth.atDay(1).dayOfWeek.value % 7
-    val days: List<CalendarDay?> =
-        List(emptyDays) { null } + (1..currentMonth.lengthOfMonth()).map { day ->
-            val date = currentMonth.atDay(day)
-            CalendarDay(
-                day = day,
-                isRead = date.toEpochDay() in readDays,
-                isFlameOn = date.toEpochDay() in flameDays,
-                isEstimatedFinish = date == forecast
-            )
-        }
+    val days = buildMonthDays(currentMonth, readDays, flameDays, forecast)
     val monthName = currentMonth.month.getDisplayName(TextStyle.FULL, PtBr)
         .replaceFirstChar { it.titlecase(PtBr) }
 
@@ -131,23 +122,7 @@ fun CalendarScreen(
                         )
                     }
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                    Text(
-                        text = "Chama ativa",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                CalendarLegend()
                 Spacer(Modifier.height(8.dp))
                 WeekDaysHeader()
                 Spacer(Modifier.height(4.dp))
@@ -202,6 +177,40 @@ private fun whenLabel(date: LocalDate, today: LocalDate): String = when (date) {
     today -> "Hoje • ${date.shortLabel()}"
     today.minusDays(1) -> "Ontem • ${date.shortLabel()}"
     else -> date.shortLabel()
+}
+
+/** Explica cada marcação usada nos dias. */
+@Composable
+private fun CalendarLegend() {
+    val colors = MaterialTheme.colorScheme
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        LegendItem("Chama ativa", Modifier.background(colors.primary, CircleShape))
+        LegendItem(
+            "Menos de $MIN_PAGES_FOR_FLAME págs",
+            Modifier.background(colors.primaryContainer.copy(alpha = 0.25f), CircleShape)
+        )
+        LegendItem("Previsão de término", Modifier.background(colors.secondaryContainer, CircleShape))
+        LegendItem("Hoje", Modifier.border(2.dp, colors.secondary, CircleShape))
+    }
+}
+
+@Composable
+private fun LegendItem(label: String, marker: Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(Modifier.size(12.dp).then(marker))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable

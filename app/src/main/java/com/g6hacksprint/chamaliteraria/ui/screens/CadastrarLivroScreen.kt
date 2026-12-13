@@ -38,11 +38,16 @@ import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
 @Composable
 fun CadastrarLivroScreen(
     onSave: (title: String, author: String, totalPages: Int, dailyGoal: Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    initialTitle: String = "",
+    initialAuthor: String = "",
+    initialPages: Int? = null
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var author by rememberSaveable { mutableStateOf("") }
-    var totalPages by rememberSaveable { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf(initialTitle) }
+    var author by rememberSaveable { mutableStateOf(initialAuthor) }
+    var totalPages by rememberSaveable { mutableStateOf(initialPages?.toString() ?: "") }
+    // Livro escolhido na busca: título já vem preenchido.
+    val fromSearch = initialTitle.isNotEmpty()
     var dailyGoal by rememberSaveable { mutableStateOf("10") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -112,6 +117,18 @@ fun CadastrarLivroScreen(
                 label = "Total de páginas",
                 numeric = true
             )
+            if (fromSearch) {
+                Text(
+                    text = if (initialPages == null) {
+                        "O Google Books não informou o total de páginas. Confira no seu livro e preencha."
+                    } else {
+                        "Dados do Google Books. Confira se o total de páginas é o da sua edição."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (initialPages == null) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             BookField(
                 value = dailyGoal,
                 onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) { dailyGoal = it; error = null } },

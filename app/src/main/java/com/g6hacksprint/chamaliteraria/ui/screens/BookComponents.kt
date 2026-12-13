@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -19,7 +21,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.g6hacksprint.chamaliteraria.ui.components.BookCover
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 
 /** Livro de exemplo para as telas de pesquisa, enquanto a busca real (Google Books) não está ligada. */
@@ -55,11 +59,14 @@ fun filterBooks(books: List<SampleBook>, query: String, category: String): List<
 fun BookSearchField(
     value: String,
     onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {}
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         modifier = modifier.fillMaxWidth(),
         placeholder = { Text("Buscar título ou autor") },
         singleLine = true,
@@ -112,7 +119,8 @@ fun LivroCard(
     autor: String,
     paginas: String,
     categoria: String,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    capa: String? = null
 ) {
     Card(
         onClick = onClick,
@@ -123,10 +131,13 @@ fun LivroCard(
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = spacedBy(12.dp)
+        ) {
+        BookCover(title = titulo, coverUrl = capa, width = 56.dp, height = 78.dp)
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
@@ -161,6 +172,7 @@ fun LivroCard(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
+        }
         }
     }
 }

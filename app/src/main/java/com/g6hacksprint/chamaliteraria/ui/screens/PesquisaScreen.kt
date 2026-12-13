@@ -6,69 +6,76 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.g6hacksprint.chamaliteraria.data.remote.BookSearchResult
-import com.g6hacksprint.chamaliteraria.data.remote.GoogleBooksClient
+import com.g6hacksprint.chamaliteraria.ui.components.BackButton
 import com.g6hacksprint.chamaliteraria.data.remote.SearchOutcome
 import com.g6hacksprint.chamaliteraria.ui.theme.ChamaLiterariaTheme
-import kotlinx.coroutines.launch
 
 @Composable
 fun PesquisaScreen(
+    query: String = "",
+    searchedQuery: String = "",
+    outcome: SearchOutcome? = null,
+    loading: Boolean = false,
+    onQueryChange: (String) -> Unit = {},
+    onSearch: () -> Unit = {},
     onSelectBook: (BookSearchResult) -> Unit = {},
     onManualRegister: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
-    var query by remember { mutableStateOf("") }
-    var outcome by remember { mutableStateOf<SearchOutcome?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val client = remember { GoogleBooksClient() }
+    val focusManager = LocalFocusManager.current
+
+    fun search() {
+        focusManager.clearFocus()
+        onSearch()
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Pesquisar livros",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BackButton(onClick = onBack)
+            Text(
+                text = "Novo livro",
+                modifier = Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
 
-        BookSearchField(value = query, onValueChange = { query = it })
+        BookSearchField(value = query, onValueChange = onQueryChange, onSearch = ::search)
         Button(
-            onClick = {
-                scope.launch {
-                    loading = true
-                    outcome = null
-                    outcome = client.search(query)
-                    loading = false
-                }
-            },
+            onClick = ::search,
             enabled = query.isNotBlank() && !loading,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Buscar no Google Books")
+        }
+        OutlinedButton(onClick = onManualRegister, modifier = Modifier.fillMaxWidth()) {
+            Text("Cadastrar manualmente")
         }
 
         if (loading) {
@@ -87,7 +94,8 @@ fun PesquisaScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             SearchOutcome.Empty -> Text(
-                "Nenhum livro encontrado. Tente outro título ou autor.",
+                "Nenhum livro encontrado para \"$searchedQuery\". Confira a grafia, tente outro título " +
+                    "ou autor, ou toque em \"Cadastrar manualmente\".",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -113,18 +121,13 @@ fun PesquisaScreen(
                         autor = book.author,
                         paginas = book.totalPages?.let { "$it págs" } ?: "Total de páginas não informado",
                         categoria = "Google Books",
-                        onClick = { onSelectBook(book) }
+                        onClick = { onSelectBook(book) },
+                        capa = book.coverUrl
                     )
                 }
             }
         }
 
-        Button(onClick = onManualRegister, modifier = Modifier.fillMaxWidth()) {
-            Text("Cadastrar manualmente")
-        }
-        Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text("Voltar")
-        }
     }
 }
 

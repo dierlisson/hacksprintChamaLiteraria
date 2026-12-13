@@ -40,6 +40,13 @@ class GoogleBooksClientTest {
     }
 
     @Test
+    fun usa_smallThumbnail_e_tira_a_dobra_da_capa() {
+        val json = """{"items":[{"id":"x","volumeInfo":{"title":"T",
+            "imageLinks":{"smallThumbnail":"http://books.google.com/c?id=1&edge=curl&zoom=5"}}}]}"""
+        assertEquals("https://books.google.com/c?id=1&zoom=5", GoogleBooksClient.parseVolumes(json)[0].coverUrl)
+    }
+
+    @Test
     fun resposta_sem_items_e_vazia() {
         assertTrue(GoogleBooksClient.parseVolumes("""{"totalItems":0}""").isEmpty())
     }
@@ -72,7 +79,7 @@ class GoogleBooksClientTest {
     @Test
     fun http_429_devolve_mensagem_de_limite() {
         val out = search("dom") { throw HttpStatusException(429) }
-        assertTrue(out is SearchOutcome.Failure && out.message.contains("Muitas buscas"))
+        assertTrue(out is SearchOutcome.Failure && out.message.contains("limite de uso"))
     }
 
     @Test
