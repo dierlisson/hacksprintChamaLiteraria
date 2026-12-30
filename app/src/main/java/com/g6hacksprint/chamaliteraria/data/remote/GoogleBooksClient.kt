@@ -41,15 +41,19 @@ class HttpStatusException(val code: Int) : IOException("HTTP $code")
  * [load] recebe a URL e devolve o corpo da resposta; nos testes é trocado por um falso.
  */
 class GoogleBooksClient(
-    private val load: (String) -> String = ::httpGet,
-    private val apiKey: String = ""
+    private val load: ((String) -> String)? = null,
+    private val apiKey: String = "",
+    private val headers: Map<String, String> = emptyMap()
 ) {
 
     suspend fun search(query: String, maxResults: Int = 20): SearchOutcome {
         val text = query.trim()
         if (text.isEmpty()) return SearchOutcome.Empty
         return try {
-            val body = withContext(Dispatchers.IO) { load(buildUrl(text, maxResults, apiKey)) }
+            val body = withContext(Dispatchers.IO) {
+                val url = buildUrl(text, maxResults, apiKey)
+                load?.invoke(url) ?: httpGet(url, headers)
+            }
             val results = parseVolumes(body)
             if (results.isEmpty()) SearchOutcome.Empty else SearchOutcome.Success(results)
         } catch (e: HttpStatusException) {
@@ -107,12 +111,14 @@ class GoogleBooksClient(
             return results
         }
 
-        private fun httpGet(url: String): String {
+        private fun httpGet(url: String, headers: Map<String, String>): String {
             val connection = URL(url).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = 8_000
                 connection.readTimeout = 8_000
                 connection.setRequestProperty("Accept", "application/json")
+                // Identificam o app para a restrição da chave (pacote + assinatura) no Google Cloud.
+                headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
                 val code = connection.responseCode
                 if (code !in 200..299) throw HttpStatusException(code)
                 return connection.inputStream.bufferedReader().use { it.readText() }
